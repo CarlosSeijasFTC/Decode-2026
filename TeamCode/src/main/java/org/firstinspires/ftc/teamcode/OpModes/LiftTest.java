@@ -22,13 +22,20 @@ public class LiftTest extends OpMode {
         if (gamepad1.a && !wasA1){
             hola++;
         }
-        if (hola % 2 == 0){
+        if (hola % 3 == 0){
             hw.motor1.setPower(0);
             hw.motor2.setPower(0);
+            telemetry.addData("motors", "not active");
         }
-        if(hola % 2 ==1){
+        if(hola % 3 ==1){
             hw.motor1.setPower(1);
+            hw.motor2.setPower(1);
+            telemetry.addData("motors", "active");
+        }
+        if(hola % 3 ==2){
+            hw.motor1.setPower(-1);
             hw.motor2.setPower(-1);
+            telemetry.addData("motors", "active");
         }
 
         wasA1 = gamepad1.a;

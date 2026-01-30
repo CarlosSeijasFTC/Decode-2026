@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -40,6 +41,10 @@ public class Tele extends OpMode {
 
     int intake = 0;
     int belt = 0;
+    int tracking =0;
+    double prevRunTime = 0;
+    double prevXHusky = 0;
+    double currentXHusky = 0;
 
     @Override
     public void init(){
@@ -59,12 +64,19 @@ public class Tele extends OpMode {
     public void loop(){
         odo.updatePosition(hw.getLeftEncTicks(), hw.getRightEncTicks(), hw.getNormalEncTicks(), hw.imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
         maxPower = 1;
+        HuskyLens.Block[] tags = hw.lens.blocks();
         telemetry.addData("status", "loop started! Good Luck");
-        telemetry.addData("frontRight", hw.getFrontRightSpeed());
-        telemetry.addData("frontLeft", hw.getFrontLeftSpeed());
-        telemetry.addData("backRight", hw.getBackRightSpeed());
-        telemetry.addData("backLeft", hw.getBackLeftSpeed());
+
         telemetry.addData("Time Elapsed", getRuntime());
+
+        telemetry.addData("detected tags", tags.length);
+
+        if(tags.length > 0){
+            currentXHusky = tags[0].x;
+        }
+
+
+
 
         if (gamepad1.right_bumper){
             drive(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x);
@@ -109,6 +121,8 @@ public class Tele extends OpMode {
             shooting = 0;
         }
 
+
+
         hw.intake(intake);
         hw.belt(belt);
         hw.shoot(shooting);
@@ -122,6 +136,35 @@ public class Tele extends OpMode {
         telemetry.addData("odo angle", odo.getAngle());
         telemetry.addData("imu angle", hw.imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
 
+        for (int i =0; i < tags.length; i++){
+            if(tags[i].id == 1){
+                telemetry.addData("detected color red", "found");
+            }
+            else {
+                telemetry.addData("detected color red", "not found");
+            }
+            if (tags[i].id == 2){
+                telemetry.addData("detected color blue", "found");
+            }
+            else {
+                telemetry.addData("detected color blue", "not found");
+            }
+
+            telemetry.addData("block position and id", tags[i].toString());
+
+
+        }
+
+        if (gamepad1.a && !wasA1){
+            tracking ++;
+        }
+
+        if (tracking % 2 == 1){
+            if (tags.length > 0){
+                pointToTarget(160,currentXHusky,5,getRuntime(),prevRunTime,prevXHusky);
+            }
+        }
+
         /*
         if(gamepad1.a && !wasA1){
             moveToPosition(0,0,0,5,5,1000);
@@ -134,6 +177,7 @@ public class Tele extends OpMode {
             endRumble = true;
             telemetry.addLine("Game About to Finish!");
         }
+         wasA1 = gamepad1.a;
         wasRB1 = gamepad1.right_bumper;
         wasLB1 = gamepad1.left_bumper;
         wasRSB1 = gamepad1.right_stick_button;
@@ -145,7 +189,7 @@ public class Tele extends OpMode {
         wasLSB2 = gamepad2.left_stick_button;
         wasX2 = gamepad2.x;
         wasY2 = gamepad2.y;
-
+        prevRunTime = getRuntime();
     }
 
     @Override
@@ -230,6 +274,23 @@ public class Tele extends OpMode {
         double d = k_d * errorByTime;
 
         return d;
+    }
+    public void pointToTarget (double targetX, double currentX, double xMOE, double runTime, double previousRunTime, double previousX){
+        double xError = 400;
+            double k_P = 0.07;
+
+            xError = targetX - currentX;
+
+            double anglePotential = k_P * xError;
+
+            double angleD = calculateD(xError, previousX, runTime, previousRunTime);
+
+            double totalPower = anglePotential + angleD;
+
+            if (Math.abs(xError) >= xMOE ) {
+                driveFieldPerspective(gamepad1.left_stick_x, -gamepad1.left_stick_y, totalPower);
+            }
+            previousX = xError;
     }
 }
 //Carlos Seijas, FTC Team 26725 - Cathedral Mechanicus, 2025-2026 Season Decode

@@ -20,7 +20,7 @@ public class DevicesForCompetition {
     private DcMotor rightShooter;
     private DcMotor leftShooter;
     private DcMotor belt;
-    private Servo[] servos = new Servo[4];
+    private CRServo[] servos = new CRServo[4];
     private String[] servoNames = new String[]{"rampRight", "rampLeft", "frontRights", "backRights"};
     private CRServo stick;
     public IMU imu;
@@ -42,7 +42,7 @@ public class DevicesForCompetition {
         belt = hwMp.get(DcMotor.class, "belt");
 
         for(int i=0; i <= 3; i++) {
-        servos[i] = hwMp.get(Servo.class, servoNames[i]);
+        servos[i] = hwMp.get(CRServo.class, servoNames[i]);
         }
 
         stick = hwMp.get(CRServo.class, "stick");
@@ -133,12 +133,13 @@ public class DevicesForCompetition {
         switch (modulo){
             case 0:
                 for(int i =0; i<=1; i++){
-                    servos[i].setPosition(0);
+                    servos[i].setPower(0);
             }
                 break;
             case 1:
-                servos[0].setPosition(-0.5);
-                servos[1].setPosition(0.5);
+                for(int i =0; i<=1; i++){
+                    servos[i].setPower(1);
+                }
                 break;
         }
     }

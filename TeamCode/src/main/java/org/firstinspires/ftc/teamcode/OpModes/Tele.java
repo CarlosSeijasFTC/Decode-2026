@@ -9,7 +9,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.DevicesForCompetition;
 import org.firstinspires.ftc.teamcode.mechanisms.Odometry;
 
-@TeleOp(name = "Super Duper Fascinating TeleOp of Team 26725 (Cathedral Mechanicus)")
+@TeleOp(name = "CS Code 26725 (No Husky)")
 public class Tele extends OpMode {
 
     boolean endRumble = false;
@@ -64,16 +64,16 @@ public class Tele extends OpMode {
     public void loop(){
         odo.updatePosition(hw.getLeftEncTicks(), hw.getRightEncTicks(), hw.getNormalEncTicks(), hw.imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
         maxPower = 1;
-        HuskyLens.Block[] tags = hw.lens.blocks();
+        //HuskyLens.Block[] tags = hw.lens.blocks();
         telemetry.addData("status", "loop started! Good Luck");
 
         telemetry.addData("Time Elapsed", getRuntime());
 
-        telemetry.addData("detected tags", tags.length);
+       // telemetry.addData("detected tags", tags.length);
 
-        if(tags.length > 0){
+        /*if(tags.length > 0){
             currentXHusky = tags[0].x;
-        }
+        }*/
 
 
 
@@ -136,6 +136,7 @@ public class Tele extends OpMode {
         telemetry.addData("odo angle", odo.getAngle());
         telemetry.addData("imu angle", hw.imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
 
+       /*
         for (int i =0; i < tags.length; i++){
             if(tags[i].id == 1){
                 telemetry.addData("detected color red", "found");
@@ -164,6 +165,8 @@ public class Tele extends OpMode {
                 pointToTarget(160,currentXHusky,5,getRuntime(),prevRunTime,prevXHusky);
             }
         }
+        */
+
 
         /*
         if(gamepad1.a && !wasA1){

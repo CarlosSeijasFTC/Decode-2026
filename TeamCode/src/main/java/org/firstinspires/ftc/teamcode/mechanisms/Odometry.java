@@ -62,8 +62,8 @@ public class Odometry {
             this.avgAngle = (Math.toDegrees(angle) + ang) / 2;
         }
         else {
-            this.xPos += dyR * cos - dxR *sin;
-            this.yPos += dyR *sin + dxR *cos;
+            this.xPos += -dyR * cos - dxR *sin;
+            this.yPos += -dyR *sin + dxR *cos;
         }
     }
     public double normalizeAngle(double rawAngle) {
